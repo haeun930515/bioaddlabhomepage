@@ -1,0 +1,27 @@
+/* 페이지 이동 연출 "종이 한 장" (12/10, 문틈 안을 버리고 다시)
+   다음 페이지가 헤더까지 통째로 자기 바탕색(검정/크림) 종이 한 장으로 아래에서 올라와 덮는다(종이가 헤더 위로 지나간다, 12/10 헤더 통일).
+   지금 페이지는 살짝 위로 밀리면서 다음 페이지 바탕색 쪽으로 가라앉는다. 윗변은 딱딱한 직선, 흐림·빛 번짐 없음.
+   - Chrome·Safari: 문서 사이 View Transition(transform·opacity만 움직여서 새 페이지가 3D를 준비하느라 바빠도 끊기지 않는다)
+   - 그 밖: transition.js가 같은 그림을 덮개(.bt-fb)로 그린다 */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+:root{--bt-t:.82s;--bt-e:cubic-bezier(.66,0,.12,1)}
+
+html.bt-in::view-transition{background:#0c0d0d}
+html.bt-in.bt-light::view-transition{background:#ecedea}
+html.bt-in::view-transition-group(root){animation:none}
+html.bt-in::view-transition-old(root){mix-blend-mode:normal;transform-origin:50% 0;animation:bt-sink var(--bt-t) var(--bt-e) both}
+html.bt-in::view-transition-new(root){mix-blend-mode:normal;animation:bt-rise var(--bt-t) var(--bt-e) both;box-shadow:0 -1px 0 rgba(236,237,234,.16)}
+html.bt-in.bt-light::view-transition-new(root){box-shadow:0 -1px 0 rgba(12,13,13,.16)}
+@keyframes bt-rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes bt-sink{to{transform:translateY(-9vh);opacity:.42}}
+html.bt-in.bt-keep::view-transition-old(root){animation-name:bt-sink-keep}
+@keyframes bt-sink-keep{to{transform:translateY(-9vh)}}
+
+/* View Transition이 없는 브라우저: 떠날 때 다음 바탕색 종이가 올라와 덮고, 도착하면 그 바탕색에서 화면이 나타난다 */
+.bt-fb{position:fixed;inset:0;z-index:2147483000;background:var(--ink);box-shadow:0 -1px 0 rgba(236,237,234,.16);transform:translateY(100%);animation:bt-rise .62s var(--bt-e) both}
+.bt-fb.light{background:var(--paper);box-shadow:0 -1px 0 rgba(12,13,13,.16)}
+html.bt-cover::before{content:"";position:fixed;inset:0;z-index:2147483000;background:var(--ink);opacity:1;transition:opacity .36s cubic-bezier(.4,0,.2,1)}
+html.bt-cover.light::before{background:var(--paper)}
+html.bt-cover.bt-lift::before{opacity:0}

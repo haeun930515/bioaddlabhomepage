@@ -1,0 +1,108 @@
+/* 첫 화면 인트로(로딩) 시안 1·5: 주소에 ?intro=N */
+html.intro-on{overflow:hidden}
+html.intro-on::before{content:"";position:fixed;inset:0;z-index:300;background:var(--ink,#0c0d0d)}
+/* 7은 밝은 화면에서 시작하므로 덮개도 밝게(처음에 검은 화면이 번쩍이지 않게) */
+html.intro-on[data-intro="7"]::before{background:var(--paper)}
+/* 인트로가 끝날 때까지 첫 화면 등장 연출을 멈춰 둔다 */
+html.intro-on [data-enter]>span,html.intro-on .fade-enter{animation-play-state:paused}
+
+.intro{position:fixed;inset:0;z-index:310;overflow:hidden;background:var(--ink);color:var(--paper);cursor:pointer}
+.intro svg{display:block;fill:currentColor}
+.intro .skip-hint{position:absolute;right:var(--gutter,24px);bottom:24px;font:500 11px/1 var(--display,"Archivo",Arial,sans-serif);letter-spacing:.12em;color:rgba(236,237,234,.4)}
+.intro.out{transition:opacity .6s var(--ease)}
+
+/* 1. 글자가 벌어지며 가운데 창에 광고가 지나가고, 창이 화면을 채운다 */
+.i1{display:grid;place-items:center}
+.i1 .row{display:flex;align-items:center;height:clamp(28px,4vw,56px)}
+.i1 .w{height:clamp(28px,4vw,56px);width:auto;flex:none}
+.i1 .win{position:relative;width:0;height:clamp(150px,22vw,300px);margin:0;transition:width .9s var(--ease),margin .9s var(--ease)}
+.i1.open .win{width:clamp(90px,12.4vw,170px);margin:0 clamp(18px,2.4vw,40px)}
+.i1 .win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.i1 .win img.on{opacity:1}
+.i1 .win i{position:absolute;width:10px;height:10px;border:solid var(--paper);opacity:0;transition:opacity .4s .5s}
+.i1.open .win i{opacity:1}
+.i1 .win i:nth-of-type(1){left:-8px;top:-8px;border-width:1.5px 0 0 1.5px}
+.i1 .win i:nth-of-type(2){right:-8px;top:-8px;border-width:1.5px 1.5px 0 0}
+.i1 .win i:nth-of-type(3){left:-8px;bottom:-8px;border-width:0 0 1.5px 1.5px}
+.i1 .win i:nth-of-type(4){right:-8px;bottom:-8px;border-width:0 1.5px 1.5px 0}
+.i1 .grow{position:fixed;overflow:hidden;transition:all .9s cubic-bezier(.7,0,.2,1)}
+.i1 .grow img{width:100%;height:100%;object-fit:cover;transition:opacity .5s .1s}
+
+/* 2. 밝은 바탕에서 로고 마크가 선으로 그려지고 채워짐 → 글자가 한 자씩 올라옴 → 로고가 헤더 자리로 작아져 앉음 */
+.i2 .lg{position:fixed;left:50%;top:50%;width:min(56vw,720px);transform:translate(-50%,-50%);transition:left .85s cubic-bezier(.76,0,.24,1),top .85s cubic-bezier(.76,0,.24,1),width .85s cubic-bezier(.76,0,.24,1),transform .85s cubic-bezier(.76,0,.24,1)}
+.i2 .lg svg{display:block;width:100%;height:auto;overflow:hidden}
+.i2 .mk{fill:transparent;stroke:currentColor;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1),fill .5s ease,stroke-opacity .5s ease}
+.i2.draw .mk{stroke-dashoffset:0}
+.i2.fill .mk{fill:currentColor;stroke-opacity:0}
+.i2 .ch{fill:currentColor;transform:translateY(240px);transition:transform .75s cubic-bezier(.16,1,.3,1) calc(var(--i) * .045s)}
+.i2.type .ch{transform:none}
+.i2 .skip-hint{color:rgba(12,13,13,.38)}
+.i2.out2{background:transparent !important;transition:background .45s ease}
+.i2.out2 .skip-hint{opacity:0}
+
+/* 5. 단어가 박자에 맞춰 바뀌고, 마지막 워드마크가 헤더 로고 자리로 들어간다 */
+.i5{display:grid;place-items:center}
+.i5 .word{font:500 clamp(64px,12vw,200px)/1 var(--display,"Archivo",Arial,sans-serif);font-stretch:112%;letter-spacing:-.03em;text-transform:uppercase}
+.i5 .word small{display:block;margin-top:14px;font:400 14px/1 var(--body,"IBM Plex Sans KR",sans-serif);letter-spacing:0;text-align:center;color:rgba(236,237,234,.55);text-transform:none}
+.i5 .wm{position:fixed;width:min(70vw,900px);left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:all 1s cubic-bezier(.7,0,.2,1)}
+.i5 .wm svg{width:100%;height:auto}
+.i5.is-mark .word{display:none}
+.i5.is-mark .wm{opacity:1}
+.i5 .cur{position:absolute;inset:0;background:var(--ink);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+.i5 .word{position:relative}
+.i5.lift{background:transparent}
+.i5.lift .cur{transform:translateY(-100%)}
+.i5 .skip-hint{z-index:2}
+.i5.lift .skip-hint{opacity:0}
+
+/* 6. (quynh.moe 결) 마크 선 그리기 → 양옆 '(20 bioadd' '26) lab' → 한 줄로 모임 → 검은 막이 물감처럼 흘러내리며 위아래로 갈라짐 */
+.i6{--h:clamp(20px,2.2vw,32px);--e:cubic-bezier(.76,0,.24,1);display:grid;place-items:center}
+.i6 .half{position:absolute;left:0;right:0;height:50.5%;background:var(--ink);transition:transform 1.15s cubic-bezier(.7,0,.25,1)}
+.i6 .half.t{top:0}
+.i6 .half.b{bottom:0}
+.i6 .edge{position:absolute;left:0;width:100%;height:160px;fill:var(--ink);transform-origin:top;transition:transform 1.15s cubic-bezier(.5,0,.3,1)}
+.i6 .half.t .edge{top:calc(100% - 1px)}
+.i6 .half.b .edge{bottom:calc(100% - 1px);transform-origin:bottom}
+.i6.open .half.t{transform:translateY(calc(-100% - 330px))}
+.i6.open .half.b{transform:translateY(calc(100% + 330px))}
+.i6.open .half.t .edge{transform:scaleY(1.9)}
+.i6.open .half.b .edge{transform:scaleY(1.9)}
+.i6 .row{position:relative;display:flex;align-items:flex-end;transition:opacity .3s ease}
+.i6.fade .row{opacity:0}
+.i6 .side{display:flex;flex-direction:column;gap:calc(var(--h) * .5);opacity:0;transition:opacity .5s ease,transform .9s var(--e)}
+.i6 .side.l{align-items:flex-end;transform:translateX(24px)}
+.i6 .side.r{align-items:flex-start;transform:translateX(-24px)}
+.i6.side-in .side{opacity:1;transform:none}
+.i6 .wd{height:var(--h);width:auto;fill:var(--paper)}
+.i6 .yr{font:500 calc(var(--h) * .55)/1 "IBM Plex Mono",ui-monospace,monospace;color:rgba(236,237,234,.55);letter-spacing:.02em;transition:transform .9s var(--e)}
+.i6 .mid{position:relative;width:calc(var(--h) * 6);height:calc(var(--h) * 2.6);flex:none;transition:width .9s var(--e)}
+.i6 .mk{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);overflow:visible;transition:opacity .45s ease,transform .9s var(--e)}
+.i6 .mk path{fill:transparent;stroke:var(--paper);stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;transition:stroke-dashoffset .9s cubic-bezier(.65,0,.35,1),fill .5s ease}
+.i6.draw .mk path{stroke-dashoffset:0}
+.i6.fill .mk path{fill:var(--paper)}
+.i6.merge .mid{width:calc(var(--h) * .327)}
+.i6.merge .mk{opacity:0;transform:translateX(-50%) scale(.4)}
+.i6.merge .side.l .yr{transform:translateX(calc(var(--h) * .17))}
+.i6.merge .side.r .yr{transform:translateX(calc(var(--h) * -.17))}
+.i6 .skip-hint{z-index:2}
+
+/* 7. (crz.studio 결) 아래쪽 큰 워드마크가 한 글자씩 올라오며 글자 안에 광고 포스터 → 검정 글자 → 검은 막이 둥근 윗변으로 올라옴 → 둥근 아랫변으로 걷힘 */
+.i7 .dk{position:absolute;left:-12%;right:-12%;top:0;bottom:-180px;background:var(--ink);border-radius:50% 50% 0 0/170px 170px 0 0;transform:translateY(calc(100% + 10px));transition:transform .8s cubic-bezier(.7,0,.25,1),border-radius .8s cubic-bezier(.7,0,.25,1)}
+.i7.rise .dk{transform:translateY(-175px);border-radius:50% 50% 0 0/40px 40px 0 0}
+.i7.lift .dk{transform:translateY(calc(-100% - 10px));border-radius:0 0 50% 50%/0 0 170px 170px;transition-duration:1s;transition-timing-function:cubic-bezier(.76,0,.24,1)}
+.i7 .foot{position:absolute;left:var(--gutter,24px);right:var(--gutter,24px);bottom:clamp(12px,2vw,26px);transition:transform 1s cubic-bezier(.76,0,.24,1)}
+.i7.lift .foot{transform:translateY(calc(-100vh - 20px))}
+.i7 .pct{display:block;font:500 12px/1 var(--display,"Archivo",Arial,sans-serif);letter-spacing:.02em;margin:0 0 10px 2px;transition:opacity .3s}
+.i7.solid .pct{opacity:0}
+.i7 .wm7{display:block;width:100%;height:auto;overflow:hidden}
+.i7 .lt{transform-box:fill-box;transform:translateY(130%)}
+.i7 .lt.up{transform:none;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.i7 .lt rect{fill:var(--ink);transition:fill .6s ease}
+.i7 .lt image{transition:opacity .5s ease,filter .35s ease}
+.i7.grey .lt image{filter:grayscale(1) contrast(.9)}
+.i7.solid .lt image{opacity:0}
+/* 올라오는 막의 경계를 따라 글자색이 바로 뒤집히게: 흰 글자 + difference (밝은 바탕에선 검정으로 보임) */
+.i7.rise .lt rect{fill:#fff;transition:none}
+.i7.rise .foot{mix-blend-mode:difference}
+.i7 .skip-hint{color:rgba(12,13,13,.38);top:24px;bottom:auto}
+.i7.lift .foot{mix-blend-mode:normal}

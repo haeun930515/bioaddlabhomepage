@@ -58,8 +58,8 @@ export default function Header() {
 
         <nav className="items-center hidden gap-16 text-lg font-extrabold md:flex font-geist">
           <Link href="/" className={isActive('/') ? 'text-green-400' : 'hover:text-green-400'}>HOME.</Link>
-          <Link href="/service" className={isActive('/service') ? 'text-green-400' : 'hover:text-green-400'}>SOLUTIONS.</Link>
-          <Link href="/content" className={isActive('/content') ? 'text-green-400' : 'hover:text-green-400'}>CONTENT.</Link>
+          <Link href="/advertising" className={isActive("/advertising") ? 'text-green-400' : 'hover:text-green-400'}>SOLUTIONS.</Link>
+          <Link href="/works" className={isActive("/works") ? 'text-green-400' : 'hover:text-green-400'}>CONTENT.</Link>
           <Link href="/contact" className={isActive('/contact') ? 'text-green-400' : 'hover:text-green-400'}>CONTACT.</Link>
         </nav>
       </div>
@@ -86,11 +86,11 @@ export default function Header() {
           </Link>
           
           {/* 메뉴 항목들 */}
-          <Link href="/service" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 transition-colors hover:text-green-400">
+          <Link href="/advertising" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 transition-colors hover:text-green-400">
             <span className="font-['Noto Sans']" style={{fontWeight: 900}}>SOLUTIONS.</span>
             <span className="text-lg font-normal">↗</span>
           </Link>
-          <Link href="/content" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 transition-colors hover:text-green-400">
+          <Link href="/works" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 transition-colors hover:text-green-400">
             <span className="font-['Noto Sans']" style={{fontWeight: 900}}>CONTENT.</span>
             <span className="text-lg font-normal">↗</span>
           </Link>

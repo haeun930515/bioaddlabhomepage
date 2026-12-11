@@ -20,23 +20,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(500).json({ error: '폼 파싱 실패' });
     }
 
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: 'bioaddlab.ai@gmail.com',
-        pass: 'piwrqquqbbbjqzzg',
-      },
-    });
+    // 메일 계정은 코드에 두지 않고 환경 변수로 받는다
+    const user = process.env.CONTACT_GMAIL_USER;
+    const pass = process.env.CONTACT_GMAIL_APP_PASSWORD;
+    if (!user || !pass) {
+      console.error('메일 설정 없음: CONTACT_GMAIL_USER, CONTACT_GMAIL_APP_PASSWORD');
+      return res.status(500).json({ error: '메일 설정 없음' });
+    }
+    const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
 
-    const mailOptions: any = {
-      from: 'bioaddlab.ai@gmail.com',
-      to: 'bioaddlab@bioaddlab.com',
+    const mailOptions: {
+      from: string;
+      to: string;
+      subject: string;
+      text: string;
+      attachments?: { filename: string; content: Buffer }[];
+    } = {
+      from: user,
+      to: process.env.CONTACT_TO || user,
       subject: `[문의] ${fields.name?.[0] || ''}`,
       text: `
+문의 유형: ${fields.type?.[0] || ''}
 성함: ${fields.name?.[0] || ''}
 이메일: ${fields.email?.[0] || ''}
 회사명: ${fields.company?.[0] || ''}
-직함: ${fields.position?.[0] || ''}
 전화번호: ${fields.phone?.[0] || ''}
 
 문의 내용:

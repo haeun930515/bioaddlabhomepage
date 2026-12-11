@@ -1,0 +1,111 @@
+/* 메인 첫 화면: Telha Clarke Logo Reveal (12/10). intro-tc.js와 한 쌍. index.html만 쓴다.
+   - 검정 화면에 정보 줄 3칸(병원 수 0→1,500) + 띠로 잘린 워드마크가 맞춰짐 → 워드마크가 위로 → 밝은 판이 올라오고 가운데 보드 영상 창 → H1 → 헤더
+   - 스크롤 0→24vh(세로 화면 30svh): 판 여백이 0이 되고 영상 창이 화면 전체가 되며, 워드마크는 판 윗변에 밀려 위로 빠지며 옅어지고 헤더 로고가 나타난다(Telha 실측)
+   - 숨김은 모두 html.js.tc-on 아래에서만(지침서 예외 5). 스크립트가 꺼져 있으면 이 파일의 요소는 나오지 않고 HTML(H1·헤더)이 그대로 보인다
+   - 상태: tc-a(조립) · tc-lift(상승) · tc-panel(판) · tc-text(H1) · tc-head(헤더) · tc-done(끝) · tc-live(스크롤이 직접 움직임) · tc-hero(판 구간) · tc-past(판 구간 지남)
+   - ?intro=dots면 tc-on이 붙지 않아 옛 점 인트로·크롬 히어로가 그대로 돈다 */
+.tc,.tc-wm,.hp{display:none}
+
+/* 검정 덮개 + 정보 줄 */
+html.js.tc-on .tc{display:block;position:fixed;inset:0;z-index:2;background:var(--ink);pointer-events:none}
+html.js.tc-on.tc-done .tc{display:none}
+.tc-info{position:absolute;left:0;right:0;top:24px;display:grid;grid-template-columns:calc(34vw - 20px) 1fr auto;padding:0 20px;margin:0;font:400 13px/1.45 var(--font-ko);letter-spacing:-.01em;color:var(--paper)}
+.tc-info p{margin:0}
+.tc-info .c3{text-align:right}
+.tc-info .tl{display:block;overflow:hidden}
+.tc-info .tl>span{display:block;transform:translateY(100%);transition:transform .45s var(--ease) var(--d,0s)}
+.tc-info .tl+.tl{color:#8a8c88}
+.tc-info .c2{--d:.06s}.tc-info .c3{--d:.12s}
+.tc-info b{font:inherit;font-variant-numeric:tabular-nums}
+html.tc-a .tc-info .tl>span{transform:none}
+html:is(.tc-lift,.tc-done) .tc-info .tl>span{transform:translateY(-100%);transition:transform .3s cubic-bezier(.7,0,.84,0)}
+html.arr .tc-info{display:none}
+
+/* 워드마크: 글자 10개 × 가로 띠 3개. 위치·크기는 JS가 transform으로(처음 가운데 → 위 20px → 스크롤하면 판 윗변과 함께 위로 빠짐) */
+html.js.tc-on .tc-wm{display:block;position:fixed;left:0;top:0;z-index:61;width:var(--wmw,1400px);height:var(--wmh,211px);overflow:hidden;fill:#f8faf7;mix-blend-mode:difference;transform-origin:0 0;pointer-events:none}
+/* 차이 섞기: 글자색 = 바탕과의 차이. #f8faf7은 검정(#0c0d0d) 위에서 #ecedea, 밝은 판(#ecedea) 위에서 #0c0d0d가 되는 값 → 스크롤로 판 위에 걸쳐도 두 색만 보인다 */
+html.js.tc-on.tc-past .tc-wm{visibility:hidden}
+.tc-wm .bd{position:absolute;inset:0;display:block}
+/* 띠 칸 안에서 글자 두 벌(제자리 + 위로 한 칸)이 아래에서 위로 지나간다 */
+.tc-wm .br{position:absolute;inset:0;display:block;transform:translateY(var(--y0))}
+/*  두 단계(Telha 실측): ① 위 벌이 아래에서 올라와 제자리에 선다(약 0.17초) ② 잠깐 멈췄다가 띠 전체가 한 칸 더 올라가 위 벌은 위로 빠지고 아래 벌이 길게 늦춰 선다 */
+@keyframes tcRib{
+  0%{transform:translateY(var(--y0));animation-timing-function:cubic-bezier(.25,.6,.3,1)}
+  18%{transform:translateY(var(--y1));animation-timing-function:linear}
+  24%{transform:translateY(var(--y1));animation-timing-function:cubic-bezier(.2,.9,.3,1)}
+  100%{transform:none}}
+html.tc-a .tc-wm .br{animation:tcRib var(--du) linear var(--d) both}
+.tc-wm .br svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%;fill:inherit}
+.tc-wm .br svg+svg{top:var(--pp)}
+html:is(.tc-done,.arr) .tc-wm .br{animation:none;transform:none}
+/* 상승: Telha 실측 맞춤 cubic-bezier(.4,0,.15,1) 1초(시작 0.2초에 22%, 0.34초에 57%, 0.65초에 94%) */
+html.tc-lift:not(.tc-live) .tc-wm{transition:transform 1s cubic-bezier(.4,0,.15,1)}
+html.arr.tc-lift:not(.tc-live) .tc-wm{transition:none}
+
+/* 밝은 판 + 영상 창 */
+html.js.tc-on .hp{display:block;position:fixed;inset:0;z-index:2;background:var(--paper);clip-path:inset(100% var(--px0,17%) 0 var(--px0,17%));pointer-events:none}
+html.js.tc-on:is(.tc-panel,.tc-done) .hp{clip-path:inset(var(--pt,250px) var(--px,20px) 0 var(--px,20px))}
+html.js.tc-on.tc-panel:not(.tc-live) .hp{transition:clip-path 1.4s cubic-bezier(.2,1,.2,1)}
+html.js.tc-on.arr.tc-panel:not(.tc-live) .hp{transition-duration:.7s}
+html.js.tc-on.tc-gone .hp{visibility:hidden}
+.hp-media{position:absolute;left:var(--mx,440px);top:var(--my,470px);width:var(--mw,560px);height:var(--mh,793px);margin:0;overflow:hidden;background:#d6d7d3;transform:translateY(calc(100vh - var(--my,470px))) scale(.3);transform-origin:50% 0}
+html:is(.tc-panel,.tc-done) .hp-media{transform:none}
+html.tc-panel:not(.tc-live) .hp-media{transition:transform 1.4s cubic-bezier(.2,1,.2,1)}
+html.arr.tc-panel:not(.tc-live) .hp-media{transition-duration:.7s}
+.hp-media video{display:block;width:100%;height:100%;object-fit:cover}
+/* 영상 창이 화면을 거의 다 채운 동안(밝은 광고 영상 위) 헤더·H1이 읽히게 위·아래 가장자리만 살짝 어둡게. 3D 화면으로 바뀐 뒤에도 H1이 사라질 때까지 남는다(투명도는 JS) */
+html.js.tc-on .tc-scrim{display:block;position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(rgba(12,13,13,.5),rgba(12,13,13,0) 150px),linear-gradient(0deg,rgba(12,13,13,.62),rgba(12,13,13,0) 300px)}
+.tc-scrim{display:none}
+.hp-s{position:absolute;left:40px;bottom:28px;font-size:12px;line-height:1;letter-spacing:-.01em;color:var(--mute-light);opacity:0;transition:opacity .5s ease}
+html:is(.tc-head,.tc-done) .hp-s{opacity:var(--so,1)}
+
+/* 3D 캔버스·진행 막대는 판 구간 동안 감춘다(판 둘레 검은 액자 안에 장면이 비치지 않게). 판이 화면을 다 덮은 뒤 영상 → 3D 화면으로 바뀐다 */
+html.js.tc-on.tc-hero #gl,html.js.tc-on.tc-hero #gl2,html.js.tc-on.tc-hero .pct{opacity:0!important}
+
+/* 헤더: 판 윗줄에 앉는다(자리는 JS가 top으로). 큰 워드마크가 로고 역할이라 헤더 로고는 판 구간 동안 감춘다 */
+html.js.tc-on .head{transition:color .3s ease,background-color .3s ease,transform .6s var(--ease-ui),opacity .5s ease,translate .5s ease}
+html.js.tc-on:not(.tc-head):not(.tc-done) .head{visibility:hidden}
+/* 판 윗줄 헤더는 Telha처럼 줄 마스크 안에서 아래→위로 올라온다(페이드 없음). 마스크는 끝나기 전까지만 */
+html.js.tc-on:not(.tc-done) .head{clip-path:inset(0)}
+html.js.tc-on:not(.tc-head):not(.tc-done) .head .head-row{translate:0 100%}
+html.js.tc-on.tc-head:not(.tc-done) .head .head-row{translate:0 0;transition:translate .6s var(--ease)}
+html.js.tc-on.tc-hero .head .logo{opacity:var(--tclo,0)}
+/* 판 구간의 헤더 글자색은 영상 윗변이 헤더 줄을 지나는 순간 바로 바뀐다(0.3초 색 전환 중간의 회색이 회색 영상 위에서 0.1초 사라져 보였다) */
+html.js.tc-on.tc-hero .head:not(.open):not(.closing){transition:background-color .3s ease,transform .6s var(--ease-ui),opacity .5s ease,translate .5s ease}
+html.js.tc-on.tc-hero .head:not(.open):not(.closing){color:var(--ink)}
+html.js.tc-on.tc-hero.tc-hl .head:not(.open):not(.closing){color:var(--paper)}
+html.js.tc-on.tc-hero .head.solid:not(.open):not(.closing),html.js.tc-on.tc-bare .head.solid:not(.open):not(.closing){background:none}
+
+/* H1·정의 문장: 판 안 오른쪽 아래. 큰 영문(All About / Healthcare)과 SCROLL은 이 판에서 쓰지 않는다 */
+html.js.tc-on #Lhero .hero-t,html.js.tc-on #Lhero .hero-s{display:none}
+html.js.tc-on .stage #Lhero .hero-c{top:auto;left:auto;right:40px;bottom:28px;margin:0;width:var(--tcw,360px);max-width:none;text-align:left;font-size:17px;font-weight:500;line-height:1.5;color:var(--ink);transition:color .25s}
+html.js.tc-on #Lhero .hero-d{margin:12px 0 0;max-width:none;font-size:13px;line-height:1.6;color:var(--mute-light);opacity:0;transition:opacity .6s ease .1s,color .25s}
+html.js.tc-on:is(.tc-text,.tc-done) #Lhero .hero-d{opacity:1}
+html.js.tc-on.tc-th #Lhero .hero-c{color:var(--paper)}
+html.js.tc-on.tc-th #Lhero .hero-d{color:#a3a39f}
+html.js.tc-on:not(.tc-text):not(.tc-done) #Lhero .hero-c .ln>span{transform:translateY(108%)}
+html.js.tc-on.tc-text #Lhero .hero-c .ln>span{transform:none;transition:transform .8s var(--ease)}
+html.js.tc-on.tc-text #Lhero .hero-c .ln:nth-child(2)>span{transition-delay:.07s}
+
+/* 건너뛰기(휠·터치·키·클릭): 그 프레임만 움직임 없이 끝 상태로 */
+html.tc-skip .tc *,html.tc-skip .tc-wm,html.tc-skip .tc-wm *,html.tc-skip .hp,html.tc-skip .hp *,html.tc-skip .head,html.tc-skip .head .head-row,html.tc-skip #Lhero *{transition:none!important}
+/* 스크롤이 직접 움직이는 동안: JS가 쓰는 값(판 여백·영상 창·워드마크·헤더 자리)은 바로 따른다 */
+html.tc-live .hp,html.tc-live .hp-media,html.tc-live .tc-wm{transition:none}
+
+/* 움직임 줄이기(html.static): 3D 무대 없이 글이 차례로 놓이는 판. 첫 화면 한 장이 판의 끝 상태로 서 있고 스크롤하면 그대로 올라간다 */
+html.static.tc-on .stage{padding-top:100vh;padding-top:100svh}
+html.static.tc-on .hp{position:absolute;bottom:auto;height:100vh;height:100svh}
+html.static.tc-on #Lhero .hero-c{position:absolute!important;inset:auto 40px calc(100% + 28px) auto!important;margin:0!important;width:var(--tcw,360px)!important;max-width:none!important}
+
+/* 세로로 긴 좁은 화면(휴대폰·태블릿 세로) */
+@media (max-width:900px) and (orientation:portrait){
+  /* 정보 줄(Telha 세로 화면 실측): 왼쪽 위 두 줄 · 왼쪽 아래 두 줄 · 오른쪽 아래 숫자. 아래 칸은 상승 때 아래로 빠진다 */
+  .tc-info{top:16px;bottom:16px;display:block;padding:0 16px;font-size:12px}
+  .tc-info .c2,.tc-info .c3{position:absolute;bottom:0}
+  .tc-info .c2{left:16px}.tc-info .c3{right:16px}
+  html:is(.tc-lift,.tc-done) .tc-info :is(.c2,.c3) .tl>span{transform:translateY(100%)}
+  .hp-s{display:none}
+  html.js.tc-on .stage #Lhero .hero-c{left:24px;right:24px;bottom:24px;width:auto;font-size:15px}
+  html.js.tc-on #Lhero .hero-d{font-size:13px}
+  html.static.tc-on #Lhero .hero-c{inset:auto 24px calc(100% + 24px) 24px!important;width:auto!important}
+}

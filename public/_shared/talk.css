@@ -1,0 +1,41 @@
+/* LET'S TALK 공통 판 (12/11) — 비전 AI 페이지(ai-vision.html .tk)와 똑같이.
+   사용자 "레츠토크랑 다른 페이지로 가는 부분 비전 AI 페이지처럼 해".
+   메인·회사소개·병원·광고·포트폴리오 2곳이 이 파일을 쓴다. ai.html·ai-vision.html은 같은 규칙을 페이지 안에 갖고 있다.
+   구성: LET'S / TALK 두 줄 가운데 → 질문 한 줄 → 문의 네 칸(가운데 1180px) → '다음 · ○○ →' 링크.
+   등장은 /_shared/talk.js가 .in을 붙인다(.tk 자신과 .tk-rv). 스크립트가 없으면 처음부터 보인다 */
+.tk.tk{background:var(--paper);color:var(--ink);min-height:92vh;padding-block:clamp(90px,10vw,150px) clamp(70px,8vw,120px);padding-inline:var(--gx-l) var(--gx-r);text-align:center;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;--hl:rgba(12,13,13,.16);--tk-e:cubic-bezier(.16,1,.3,1)}
+.tk h2{margin:0;font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-stretch:112%;font-weight:600;letter-spacing:-.045em;line-height:.86;font-size:clamp(72px,14vw,240px);color:inherit}
+.tk h2 span{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.tk h2 span i{display:block;font-style:normal;transform:translateY(108%);transition:transform 1.1s var(--tk-e)}
+.tk h2 span:nth-child(2) i{transition-delay:.08s}
+.tk.in h2 span i{transform:none}
+.tk h3{margin:clamp(40px,4vw,64px) 0 0;font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.5;letter-spacing:-.01em;color:inherit}
+.tk-asks{display:grid;grid-template-columns:repeat(4,1fr);margin:36px auto 0;width:100%;max-width:1180px;border-top:1px solid var(--hl);border-bottom:1px solid var(--hl)}
+.tk-asks a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:26px 22px;font-size:15.5px;font-weight:500;line-height:1.5;text-align:left;color:inherit;text-decoration:none;transition:background .4s var(--tk-e),color .4s}
+.tk-asks a + a{border-left:1px solid var(--hl)}
+.tk-asks a:hover{background:var(--ink);color:var(--paper)}
+.tk-next{display:inline-flex;gap:12px;align-items:baseline;align-self:center;margin-top:clamp(36px,5vh,60px);padding:8px 0;border-bottom:1px solid currentColor;font-weight:500;font-size:15.5px;line-height:1.5;color:inherit;text-decoration:none}
+.tk-next span{transition:transform .5s var(--tk-e)}
+.tk-next:hover span{transform:translateX(5px)}
+.tk-rv{opacity:0;transform:translateY(26px);transition:opacity 1s var(--tk-e),transform 1.1s var(--tk-e)}
+.tk-rv.in{opacity:1;transform:none}
+@media (max-width:900px), (max-width:1180px) and (orientation:portrait){
+  .tk.tk{text-align:left;min-height:0;padding-block:var(--sy)}
+  .tk h2{font-size:25vw}
+  .tk h3{margin-top:var(--gap-title);font-size:var(--fs-lead)}
+  .tk-asks{grid-template-columns:1fr;margin-top:var(--gap-text)}
+  .tk-asks a{padding:20px 0;font-size:var(--fs-body)}
+  .tk-asks a + a{border-left:0;border-top:1px solid var(--hl)}
+  .tk-next{align-self:flex-start;margin-top:var(--gap-title);font-size:var(--fs-body)}
+}
+@media (min-width:600px) and (max-width:1180px) and (orientation:portrait){
+  .tk-asks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tk-asks a{padding:22px var(--col-gap) 22px 0}
+  .tk-asks a + a{border-left:0;border-top:0}
+  .tk-asks a:nth-child(n+3){border-top:1px solid var(--hl)}
+  .tk-asks a:nth-child(2n){border-left:1px solid var(--hl);padding-left:var(--col-gap)}
+}
+html:is(.static,:not(.js)) .tk-rv,html:is(.static,:not(.js)) .tk h2 span i{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .tk-rv,.tk h2 span i{opacity:1!important;transform:none!important;transition:none!important}
+}
